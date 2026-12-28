@@ -1,0 +1,14 @@
+"""Central URL routing of the Coderr backend."""
+
+# 2. Third-party
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import path
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+]
+
+# Serves uploaded files during development (only active if DEBUG is on).
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
