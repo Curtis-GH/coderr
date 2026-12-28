@@ -34,3 +34,28 @@ Optional: copy `.env.template` to `.env` and set `SECRET_KEY` and `DEBUG`.
 Without a `SECRET_KEY` a random key is generated on every start.
 
 The frontend is not part of this repository. CORS allows it on port 5500.
+
+## Guest users
+
+The guest login of the frontend needs two accounts. Create them with:
+
+```bash
+python manage.py create_guest_users
+```
+
+## Endpoints
+
+| Method | URL | Access |
+|---|---|---|
+| POST | `/api/registration/` | public |
+| POST | `/api/login/` | public |
+
+All other endpoints require the header `Authorization: Token <token>`.
+Registration does not enforce password strength rules.
+
+## Tests
+
+```bash
+coverage run manage.py test
+coverage report
+```
