@@ -59,6 +59,11 @@ python manage.py create_guest_users
 | PATCH | `/api/offers/{id}/` | owner only |
 | DELETE | `/api/offers/{id}/` | owner only |
 | GET | `/api/offerdetails/{id}/` | authenticated |
+| GET | `/api/orders/` | authenticated, own orders only |
+| POST | `/api/orders/` | customers |
+| PATCH | `/api/orders/{id}/` | business user of the order |
+| GET | `/api/order-count/{business_user_id}/` | authenticated |
+| GET | `/api/completed-order-count/{business_user_id}/` | authenticated |
 
 All other endpoints require the header `Authorization: Token <token>`.
 Registration does not enforce password strength rules.
@@ -66,6 +71,9 @@ Registration does not enforce password strength rules.
 The offer list is paginated (6 per page, `page`, `page_size`) and supports
 `creator_id`, `min_price`, `max_delivery_time`, `search` and `ordering`
 (`updated_at`, `min_price`, each also descending with `-`).
+
+An order copies the data of the ordered package, so later changes to an offer
+do not alter it. Its status is `in_progress`, `completed` or `cancelled`.
 
 ## Tests
 
