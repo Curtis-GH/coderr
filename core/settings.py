@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'auth_app',
     'profile_app',
+    'offers_app',
 ]
 
 MIDDLEWARE = [
@@ -117,6 +118,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Django REST framework: every endpoint is protected unless a view says so.
 
 REST_FRAMEWORK = {
+    'COERCE_DECIMAL_TO_STRING': False,
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
     ],
