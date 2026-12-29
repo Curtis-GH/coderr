@@ -53,9 +53,19 @@ python manage.py create_guest_users
 | PATCH | `/api/profile/{pk}/` | owner only |
 | GET | `/api/profiles/business/` | authenticated |
 | GET | `/api/profiles/customer/` | authenticated |
+| GET | `/api/offers/` | public |
+| POST | `/api/offers/` | business users |
+| GET | `/api/offers/{id}/` | authenticated |
+| PATCH | `/api/offers/{id}/` | owner only |
+| DELETE | `/api/offers/{id}/` | owner only |
+| GET | `/api/offerdetails/{id}/` | authenticated |
 
 All other endpoints require the header `Authorization: Token <token>`.
 Registration does not enforce password strength rules.
+
+The offer list is paginated (6 per page, `page`, `page_size`) and supports
+`creator_id`, `min_price`, `max_delivery_time`, `search` and `ordering`
+(`updated_at`, `min_price`, each also descending with `-`).
 
 ## Tests
 
