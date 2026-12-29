@@ -49,6 +49,10 @@ python manage.py create_guest_users
 |---|---|---|
 | POST | `/api/registration/` | public |
 | POST | `/api/login/` | public |
+| GET | `/api/profile/{pk}/` | authenticated |
+| PATCH | `/api/profile/{pk}/` | owner only |
+| GET | `/api/profiles/business/` | authenticated |
+| GET | `/api/profiles/customer/` | authenticated |
 
 All other endpoints require the header `Authorization: Token <token>`.
 Registration does not enforce password strength rules.
