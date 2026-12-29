@@ -21,6 +21,7 @@ class UserProfile(models.Model):
     tel = models.CharField(max_length=30, blank=True)
     description = models.TextField(blank=True)
     working_hours = models.CharField(max_length=50, blank=True)
+    uploaded_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
