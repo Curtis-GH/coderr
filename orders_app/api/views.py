@@ -2,14 +2,18 @@
 
 # 2. Third-party
 from django.db.models import Q
-from rest_framework.generics import ListCreateAPIView
+from rest_framework.generics import ListCreateAPIView, UpdateAPIView
 from rest_framework.permissions import IsAuthenticated
 
 # 3. Local
 from orders_app.models import Order
 
-from .permissions import IsCustomerUser
-from .serializers import OrderCreateSerializer, OrderSerializer
+from .permissions import IsCustomerUser, IsOrderBusiness
+from .serializers import (
+    OrderCreateSerializer,
+    OrderSerializer,
+    OrderStatusSerializer,
+)
 
 
 class OrderListView(ListCreateAPIView):
@@ -38,3 +42,12 @@ class OrderListView(ListCreateAPIView):
     def perform_create(self, serializer):
         """The logged in user is the customer."""
         serializer.save(customer_user=self.request.user)
+
+
+class OrderStatusView(UpdateAPIView):
+    """PATCH /api/orders/{id}/"""
+
+    queryset = Order.objects.all()
+    serializer_class = OrderStatusSerializer
+    permission_classes = [IsAuthenticated, IsOrderBusiness]
+    http_method_names = ['patch', 'options']

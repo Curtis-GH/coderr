@@ -13,3 +13,10 @@ class IsCustomerUser(BasePermission):
     def has_permission(self, request, view):
         profile = getattr(request.user, 'profile', None)
         return bool(profile) and profile.type == UserProfile.Type.CUSTOMER
+
+
+class IsOrderBusiness(BasePermission):
+    """Only the business user who received the order."""
+
+    def has_object_permission(self, request, view, obj):
+        return obj.business_user_id == request.user.id

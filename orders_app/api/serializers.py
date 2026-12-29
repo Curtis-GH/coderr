@@ -47,3 +47,26 @@ class OrderCreateSerializer(serializers.Serializer):
 
     def to_representation(self, instance):
         return OrderSerializer(instance).data
+
+
+class OrderStatusSerializer(serializers.ModelSerializer):
+    """Changes the status; no other field may be sent."""
+
+    class Meta:
+        model = Order
+        fields = ['status']
+
+    def validate(self, attrs):
+        unknown = set(self.initial_data) - set(self.fields)
+        if unknown:
+            raise serializers.ValidationError(
+                {name: 'This field cannot be changed.' for name in unknown}
+            )
+        if 'status' not in attrs:
+            raise serializers.ValidationError(
+                {'status': 'This field is required.'}
+            )
+        return attrs
+
+    def to_representation(self, instance):
+        return OrderSerializer(instance).data
