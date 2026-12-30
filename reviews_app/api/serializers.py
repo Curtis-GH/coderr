@@ -39,3 +39,24 @@ class ReviewSerializer(serializers.ModelSerializer):
         if not created:
             raise PermissionDenied('You have already reviewed this user.')
         return review
+
+
+class ReviewUpdateSerializer(serializers.ModelSerializer):
+    """Changes rating and description; no other field may be sent."""
+
+    class Meta:
+        model = Review
+        fields = ['rating', 'description']
+
+    def validate(self, attrs):
+        unknown = set(self.initial_data) - set(self.fields)
+        if unknown:
+            raise serializers.ValidationError(
+                {name: 'This field cannot be changed.' for name in unknown}
+            )
+        if not attrs:
+            raise serializers.ValidationError('No data to update.')
+        return attrs
+
+    def to_representation(self, instance):
+        return ReviewSerializer(instance).data

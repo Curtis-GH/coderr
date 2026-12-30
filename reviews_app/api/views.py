@@ -1,15 +1,19 @@
 """Views of reviews."""
 
 # 2. Third-party
-from rest_framework.generics import ListCreateAPIView
+from rest_framework.generics import (
+    DestroyAPIView,
+    ListCreateAPIView,
+    UpdateAPIView,
+)
 from rest_framework.permissions import IsAuthenticated
 
 # 3. Local
 from reviews_app.models import Review
 
 from .filters import filter_reviews
-from .permissions import IsCustomerUser
-from .serializers import ReviewSerializer
+from .permissions import IsCustomerUser, IsReviewer
+from .serializers import ReviewSerializer, ReviewUpdateSerializer
 
 
 class ReviewListView(ListCreateAPIView):
@@ -34,3 +38,12 @@ class ReviewListView(ListCreateAPIView):
     def perform_create(self, serializer):
         """The logged in user is the reviewer."""
         serializer.save(reviewer=self.request.user)
+
+
+class ReviewDetailView(UpdateAPIView, DestroyAPIView):
+    """PATCH and DELETE /api/reviews/{id}/"""
+
+    queryset = Review.objects.all()
+    serializer_class = ReviewUpdateSerializer
+    permission_classes = [IsAuthenticated, IsReviewer]
+    http_method_names = ['patch', 'delete', 'options']

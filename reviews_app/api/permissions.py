@@ -13,3 +13,10 @@ class IsCustomerUser(BasePermission):
     def has_permission(self, request, view):
         profile = getattr(request.user, 'profile', None)
         return bool(profile) and profile.type == UserProfile.Type.CUSTOMER
+
+
+class IsReviewer(BasePermission):
+    """Only the creator of the review."""
+
+    def has_object_permission(self, request, view, obj):
+        return obj.reviewer_id == request.user.id
