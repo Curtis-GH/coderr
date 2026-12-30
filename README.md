@@ -64,6 +64,10 @@ python manage.py create_guest_users
 | PATCH | `/api/orders/{id}/` | business user of the order |
 | GET | `/api/order-count/{business_user_id}/` | authenticated |
 | GET | `/api/completed-order-count/{business_user_id}/` | authenticated |
+| GET | `/api/reviews/` | authenticated |
+| POST | `/api/reviews/` | customers, one per business user |
+| PATCH | `/api/reviews/{id}/` | creator only |
+| DELETE | `/api/reviews/{id}/` | creator only |
 
 All other endpoints require the header `Authorization: Token <token>`.
 Registration does not enforce password strength rules.
@@ -74,6 +78,9 @@ The offer list is paginated (6 per page, `page`, `page_size`) and supports
 
 An order copies the data of the ordered package, so later changes to an offer
 do not alter it. Its status is `in_progress`, `completed` or `cancelled`.
+
+The review list supports `business_user_id`, `reviewer_id` and `ordering`
+(`updated_at`, `rating`, each also descending with `-`). Ratings go from 1 to 5.
 
 ## Tests
 
