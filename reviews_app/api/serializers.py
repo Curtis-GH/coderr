@@ -1,0 +1,41 @@
+"""Serializers of the reviews app."""
+
+# 2. Third-party
+from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
+
+# 3. Local
+from profile_app.models import UserProfile
+from reviews_app.models import Review
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    """Reads and creates reviews."""
+
+    class Meta:
+        model = Review
+        fields = [
+            'id', 'business_user', 'reviewer', 'rating', 'description',
+            'created_at', 'updated_at',
+        ]
+        read_only_fields = ['reviewer']
+        # A second review is answered with 403 in create(), not with 400.
+        validators = []
+
+    def validate_business_user(self, value):
+        """Only business users can be rated."""
+        profile = getattr(value, 'profile', None)
+        if not profile or profile.type != UserProfile.Type.BUSINESS:
+            raise serializers.ValidationError('This is not a business user.')
+        return value
+
+    def create(self, validated_data):
+        """One review per reviewer and business user."""
+        review, created = Review.objects.get_or_create(
+            reviewer=validated_data.pop('reviewer'),
+            business_user=validated_data.pop('business_user'),
+            defaults=validated_data,
+        )
+        if not created:
+            raise PermissionDenied('You have already reviewed this user.')
+        return review
