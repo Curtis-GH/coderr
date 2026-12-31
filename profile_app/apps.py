@@ -1,5 +1,6 @@
 """App configuration."""
 
+# 2. Third-party
 from django.apps import AppConfig
 
 

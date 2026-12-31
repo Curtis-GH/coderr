@@ -13,6 +13,8 @@ class Order(models.Model):
     """
 
     class Status(models.TextChoices):
+        """The possible states of an order."""
+
         IN_PROGRESS = 'in_progress', 'In progress'
         COMPLETED = 'completed', 'Completed'
         CANCELLED = 'cancelled', 'Cancelled'
@@ -41,4 +43,5 @@ class Order(models.Model):
         ordering = ['-created_at', '-id']
 
     def __str__(self):
+        """Readable name, for example in the admin panel."""
         return f'{self.title} ({self.status})'

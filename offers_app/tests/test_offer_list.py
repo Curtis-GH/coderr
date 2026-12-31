@@ -12,6 +12,7 @@ class OfferListTests(APITestCase):
     """Public list with filters, search, ordering and pagination."""
 
     def setUp(self):
+        """Creates the data every test needs."""
         self.max = create_user('max')
         self.eva = create_user('eva')
         self.logo = create_offer(self.max, 'Logo', price=50, days=3)
@@ -25,6 +26,7 @@ class OfferListTests(APITestCase):
         return [offer['title'] for offer in response.data['results']]
 
     def test_public_list_has_documented_fields(self):
+        """Public list has documented fields."""
         response = self.client.get(self.url)
         offer = response.data['results'][1]
         self.assertEqual(response.data['count'], 2)
@@ -35,6 +37,7 @@ class OfferListTests(APITestCase):
         self.assertEqual(first['url'], f'/offerdetails/{first["id"]}/')
 
     def test_filters_and_search(self):
+        """Filters and search."""
         cases = {
             f'creator_id={self.max.id}': ['Logo'],
             'min_price=100': ['Website'],
@@ -47,22 +50,26 @@ class OfferListTests(APITestCase):
                 self.assertEqual(self.titles(query), expected)
 
     def test_ordering(self):
+        """Ordering."""
         self.assertEqual(self.titles('ordering=min_price')[0], 'Logo')
         self.assertEqual(self.titles('ordering=-min_price')[0], 'Website')
         self.assertEqual(self.titles('ordering=updated_at')[0], 'Logo')
 
     def test_empty_parameters_of_the_frontend_are_ignored(self):
+        """Empty parameters of the frontend are ignored."""
         query = 'creator_id=&search=&ordering=&page=1&max_delivery_time='
         self.assertEqual(len(self.titles(query)), 2)
         self.assertEqual(len(self.titles('search=%20')), 2)
 
     def test_invalid_parameters_give_400(self):
+        """Invalid parameters give 400."""
         for query in ['creator_id=a', 'min_price=x', 'ordering=title']:
             with self.subTest(query=query):
                 response = self.client.get(f'{self.url}?{query}')
                 self.assertEqual(response.status_code, 400)
 
     def test_six_offers_per_page(self):
+        """Six offers per page."""
         for number in range(5):
             create_offer(self.max, f'Offer {number}')
         self.assertEqual(len(self.titles()), 6)

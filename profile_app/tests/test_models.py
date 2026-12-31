@@ -12,6 +12,7 @@ class UserProfileTests(TestCase):
     """Representation and defaults of a profile."""
 
     def test_new_profile_has_empty_texts(self):
+        """New profile has empty texts."""
         user = User.objects.create_user(username='max')
         profile = UserProfile.objects.create(user=user, type='business')
         self.assertEqual(str(profile), 'max (business)')

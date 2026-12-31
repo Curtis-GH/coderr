@@ -24,6 +24,7 @@ class Offer(models.Model):
         ordering = ['-updated_at', '-id']
 
     def __str__(self):
+        """Readable name, for example in the admin panel."""
         return self.title
 
 
@@ -31,6 +32,8 @@ class OfferDetail(models.Model):
     """One package (basic, standard or premium) of an offer."""
 
     class Type(models.TextChoices):
+        """The possible types."""
+
         BASIC = 'basic', 'Basic'
         STANDARD = 'standard', 'Standard'
         PREMIUM = 'premium', 'Premium'
@@ -62,4 +65,5 @@ class OfferDetail(models.Model):
         ]
 
     def __str__(self):
+        """Readable name, for example in the admin panel."""
         return f'{self.offer.title} - {self.offer_type}'

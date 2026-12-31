@@ -31,6 +31,7 @@ class OfferTestCase(APITestCase):
     """One offer of a logged in business user."""
 
     def setUp(self):
+        """Creates the data every test needs."""
         self.owner = create_user('max')
         self.offer = create_offer(self.owner)
         self.url = reverse('offer-detail', args=[self.offer.id])
@@ -41,6 +42,7 @@ class OfferReadTests(OfferTestCase):
     """GET of an offer and of a package."""
 
     def test_offer_has_absolute_detail_links(self):
+        """Offer has absolute detail links."""
         response = self.client.get(self.url)
         first = response.data['details'][0]
         self.assertEqual(response.status_code, 200)
@@ -52,6 +54,7 @@ class OfferReadTests(OfferTestCase):
         )
 
     def test_package(self):
+        """Package."""
         detail = self.offer.details.first()
         url = reverse('offerdetail-detail', args=[detail.id])
         response = self.client.get(url)
@@ -61,6 +64,7 @@ class OfferReadTests(OfferTestCase):
         self.assertEqual(str(detail), 'Design - basic')
 
     def test_anonymous_gets_401(self):
+        """Anonymous gets 401."""
         self.client.force_authenticate(None)
         detail = self.offer.details.first()
         url = reverse('offerdetail-detail', args=[detail.id])
@@ -68,6 +72,7 @@ class OfferReadTests(OfferTestCase):
         self.assertEqual(self.client.get(url).status_code, 401)
 
     def test_unknown_ids_give_404(self):
+        """Unknown ids give 404."""
         for name in ['offer-detail', 'offerdetail-detail']:
             with self.subTest(name=name):
                 url = reverse(name, args=[999])
@@ -80,6 +85,7 @@ class OfferChangeTests(OfferTestCase):
 
     @classmethod
     def tearDownClass(cls):
+        """Removes the uploaded test files."""
         shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
         super().tearDownClass()
 
@@ -88,6 +94,7 @@ class OfferChangeTests(OfferTestCase):
         return self.client.patch(self.url, data, format=data_format)
 
     def test_patch_changes_only_given_values(self):
+        """Patch changes only given values."""
         ids = [item.id for item in self.offer.details.all()]
         data = {'title': 'New', 'details': [detail_data('basic', 120)]}
         response = self.patch(data)
@@ -99,12 +106,14 @@ class OfferChangeTests(OfferTestCase):
         self.assertEqual([item['price'] for item in details], [120, 200, 300])
 
     def test_image_upload_keeps_the_details(self):
+        """Image upload keeps the details."""
         response = self.patch({'image': make_image()}, 'multipart')
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data['image'].startswith('http://'))
         self.assertEqual(len(response.data['details']), 3)
 
     def test_invalid_patch_gives_400(self):
+        """Invalid patch gives 400."""
         cases = [[{'price': 1}], [{'offer_type': 'gold'}]]
         for details in cases:
             with self.subTest(details=details):
@@ -112,6 +121,7 @@ class OfferChangeTests(OfferTestCase):
                 self.assertEqual(response.status_code, 400)
 
     def test_missing_package_gives_400_and_saves_nothing(self):
+        """Missing package gives 400 and saves nothing."""
         self.offer.details.filter(offer_type='premium').delete()
         data = {'details': [
             detail_data('basic', 1), detail_data('premium', 1),
@@ -120,11 +130,13 @@ class OfferChangeTests(OfferTestCase):
         self.assertEqual(self.offer.details.first().price, 100)
 
     def test_only_owner_may_change_or_delete(self):
+        """Only owner may change or delete."""
         self.client.force_authenticate(create_user('eva'))
         self.assertEqual(self.patch({'title': 'x'}).status_code, 403)
         self.assertEqual(self.client.delete(self.url).status_code, 403)
 
     def test_owner_deletes_offer(self):
+        """Owner deletes offer."""
         response = self.client.delete(self.url)
         self.assertEqual(response.status_code, 204)
         self.assertFalse(Offer.objects.exists())

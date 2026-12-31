@@ -12,11 +12,13 @@ class ProfileDetailTests(APITestCase):
     """Reading a single profile."""
 
     def setUp(self):
+        """Creates the data every test needs."""
         self.owner = create_profile('max', 'business').user
         self.other = create_profile('jane', 'customer').user
         self.url = reverse('profile-detail', args=[self.owner.id])
 
     def test_any_authenticated_user_can_read(self):
+        """Any authenticated user can read."""
         self.client.force_authenticate(self.other)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
@@ -30,9 +32,11 @@ class ProfileDetailTests(APITestCase):
         self.assertEqual(response.data['location'], '')
 
     def test_anonymous_gets_401(self):
+        """Anonymous gets 401."""
         self.assertEqual(self.client.get(self.url).status_code, 401)
 
     def test_unknown_profile_gets_404(self):
+        """Unknown profile gets 404."""
         self.client.force_authenticate(self.owner)
         url = reverse('profile-detail', args=[999])
         self.assertEqual(self.client.get(url).status_code, 404)

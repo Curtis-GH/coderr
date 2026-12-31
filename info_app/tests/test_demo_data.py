@@ -18,6 +18,7 @@ class DemoDataTests(TestCase):
     """The command fills the database exactly once."""
 
     def test_running_twice_creates_no_duplicates(self):
+        """Running twice creates no duplicates."""
         for _ in range(2):
             call_command('create_demo_data', stdout=StringIO())
         self.assertEqual(Offer.objects.count(), 8)

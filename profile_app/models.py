@@ -9,6 +9,8 @@ class UserProfile(models.Model):
     """Additional data of a user. Name and email stay on the User model."""
 
     class Type(models.TextChoices):
+        """The possible types."""
+
         CUSTOMER = 'customer', 'Customer'
         BUSINESS = 'business', 'Business'
 
@@ -30,4 +32,5 @@ class UserProfile(models.Model):
         ordering = ['user_id']
 
     def __str__(self):
+        """Readable name, for example in the admin panel."""
         return f'{self.user.username} ({self.type})'

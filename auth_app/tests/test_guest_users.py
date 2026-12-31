@@ -13,6 +13,7 @@ class CreateGuestUsersTests(TestCase):
     """The command matches the guest logins of the frontend."""
 
     def test_command_can_run_twice(self):
+        """Command can run twice."""
         for _ in range(2):
             call_command('create_guest_users', stdout=StringIO())
         self.assertEqual(User.objects.count(), 2)
@@ -24,6 +25,7 @@ class CreateGuestUsersTests(TestCase):
         self.assertEqual(business.profile.type, 'business')
 
     def test_guests_have_names_for_the_order_lists(self):
+        """Guests have names for the order lists."""
         call_command('create_guest_users', stdout=StringIO())
         self.assertEqual(
             User.objects.get(username='kevin').get_full_name(),
