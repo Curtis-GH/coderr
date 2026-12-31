@@ -49,6 +49,7 @@ class ReviewUpdateSerializer(serializers.ModelSerializer):
         fields = ['rating', 'description']
 
     def validate(self, attrs):
+        """Rejects unknown fields and empty updates."""
         unknown = set(self.initial_data) - set(self.fields)
         if unknown:
             raise serializers.ValidationError(
@@ -59,4 +60,5 @@ class ReviewUpdateSerializer(serializers.ModelSerializer):
         return attrs
 
     def to_representation(self, instance):
+        """Answers with all fields of the object."""
         return ReviewSerializer(instance).data

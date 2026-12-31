@@ -14,6 +14,7 @@ class OfferCreateTests(APITestCase):
     """Only business users create offers with three packages."""
 
     def setUp(self):
+        """Creates the data every test needs."""
         self.business = create_user('max')
         self.url = reverse('offer-list')
 
@@ -23,6 +24,7 @@ class OfferCreateTests(APITestCase):
         return self.client.post(self.url, data, format='json')
 
     def test_business_user_creates_offer(self):
+        """Business user creates offer."""
         response = self.post(offer_data())
         self.assertEqual(response.status_code, 201)
         self.assertEqual(
@@ -34,6 +36,7 @@ class OfferCreateTests(APITestCase):
         self.assertEqual(Offer.objects.get().user, self.business)
 
     def test_incomplete_details_give_400(self):
+        """Incomplete details give 400."""
         basic = detail_data('basic')
         cases = [[], [basic], [basic, basic, basic]]
         for details in cases:
@@ -43,10 +46,12 @@ class OfferCreateTests(APITestCase):
         self.assertFalse(Offer.objects.exists())
 
     def test_customer_gets_403(self):
+        """Customer gets 403."""
         customer = create_user('jane', 'customer')
         response = self.post(offer_data(), customer)
         self.assertEqual(response.status_code, 403)
 
     def test_anonymous_gets_401(self):
+        """Anonymous gets 401."""
         response = self.client.post(self.url, offer_data(), format='json')
         self.assertEqual(response.status_code, 401)

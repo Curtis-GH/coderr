@@ -13,6 +13,8 @@ class Order(models.Model):
     """
 
     class Status(models.TextChoices):
+        """The possible states of an order."""
+
         IN_PROGRESS = 'in_progress', 'In progress'
         COMPLETED = 'completed', 'Completed'
         CANCELLED = 'cancelled', 'Cancelled'
@@ -27,7 +29,7 @@ class Order(models.Model):
     revisions = models.IntegerField(help_text='-1 means unlimited.')
     delivery_time_in_days = models.PositiveIntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    features = models.JSONField(default=list)
+    features = models.JSONField(default=list, blank=True)
     offer_type = models.CharField(max_length=10)
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.IN_PROGRESS
@@ -41,4 +43,5 @@ class Order(models.Model):
         ordering = ['-created_at', '-id']
 
     def __str__(self):
+        """Readable name, for example in the admin panel."""
         return f'{self.title} ({self.status})'

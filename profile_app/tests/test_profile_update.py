@@ -31,10 +31,12 @@ class ProfileUpdateTests(APITestCase):
 
     @classmethod
     def tearDownClass(cls):
+        """Removes the uploaded test files."""
         shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
         super().tearDownClass()
 
     def setUp(self):
+        """Creates the data every test needs."""
         self.profile = create_profile('max', 'business')
         self.other = create_profile('jane', 'customer').user
         self.url = reverse('profile-detail', args=[self.profile.user_id])
@@ -45,6 +47,7 @@ class ProfileUpdateTests(APITestCase):
         return self.client.patch(self.url, data, format='multipart')
 
     def test_owner_updates_user_and_profile_fields(self):
+        """Owner updates user and profile fields."""
         response = self.patch({
             'first_name': 'Max', 'location': 'Berlin',
             'email': 'new@mail.de', 'type': 'customer',
@@ -58,6 +61,7 @@ class ProfileUpdateTests(APITestCase):
         self.assertIsNone(self.profile.uploaded_at)
 
     def test_upload_returns_full_url_and_sets_timestamp(self):
+        """Upload returns full url and sets timestamp."""
         response = self.patch({'file': make_image()})
         self.profile.refresh_from_db()
         self.assertEqual(response.status_code, 200)
@@ -65,6 +69,7 @@ class ProfileUpdateTests(APITestCase):
         self.assertIsNotNone(self.profile.uploaded_at)
 
     def test_invalid_data_gets_400(self):
+        """Invalid data gets 400."""
         text_file = SimpleUploadedFile('a.txt', b'no image')
         cases = [
             {'email': 'jane@mail.de'},
@@ -76,12 +81,15 @@ class ProfileUpdateTests(APITestCase):
                 self.assertEqual(self.patch(data).status_code, 400)
 
     def test_other_user_gets_403(self):
+        """Other user gets 403."""
         self.client.force_authenticate(self.other)
         self.assertEqual(self.patch({'tel': '1'}).status_code, 403)
 
     def test_anonymous_gets_401(self):
+        """Anonymous gets 401."""
         self.client.force_authenticate(None)
         self.assertEqual(self.patch({'tel': '1'}).status_code, 401)
 
     def test_put_is_not_allowed(self):
+        """Put is not allowed."""
         self.assertEqual(self.client.put(self.url, {}).status_code, 405)

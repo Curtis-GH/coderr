@@ -8,13 +8,17 @@ LOOKUPS = {
     'business_user_id': 'business_user_id',
     'reviewer_id': 'reviewer_id',
 }
+# Largest number the database can compare.
+MAX_ID = 2 ** 63 - 1
 
 
 class ReviewQuerySerializer(serializers.Serializer):
     """Validates the query parameters."""
 
-    business_user_id = serializers.IntegerField(required=False)
-    reviewer_id = serializers.IntegerField(required=False)
+    business_user_id = serializers.IntegerField(
+        required=False, max_value=MAX_ID
+    )
+    reviewer_id = serializers.IntegerField(required=False, max_value=MAX_ID)
     ordering = serializers.ChoiceField(ORDERING_FIELDS, required=False)
 
 

@@ -10,9 +10,10 @@ from rest_framework.views import APIView
 
 # 3. Local
 from orders_app.models import Order
+from profile_app.api.permissions import IsCustomerUser
 from profile_app.models import UserProfile
 
-from .permissions import IsCustomerUser, IsOrderBusiness
+from .permissions import IsOrderBusiness
 from .serializers import (
     OrderCreateSerializer,
     OrderSerializer,
@@ -23,10 +24,14 @@ from .serializers import (
 class OrderListView(ListCreateAPIView):
     """GET and POST /api/orders/"""
 
+    queryset = Order.objects.all()
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+
     def get_queryset(self):
         """Only orders the user takes part in."""
         user = self.request.user
-        return Order.objects.filter(
+        return super().get_queryset().filter(
             Q(customer_user=user) | Q(business_user=user)
         )
 
@@ -34,14 +39,14 @@ class OrderListView(ListCreateAPIView):
         """Creating takes a package id, reading returns the order."""
         if self.request.method == 'POST':
             return OrderCreateSerializer
-        return OrderSerializer
+        return super().get_serializer_class()
 
     def get_permissions(self):
         """Only customers can order."""
-        classes = [IsAuthenticated]
+        permissions = super().get_permissions()
         if self.request.method == 'POST':
-            classes.append(IsCustomerUser)
-        return [permission() for permission in classes]
+            permissions.append(IsCustomerUser())
+        return permissions
 
     def perform_create(self, serializer):
         """The logged in user is the customer."""

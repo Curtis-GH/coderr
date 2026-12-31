@@ -34,4 +34,5 @@ class Review(models.Model):
         ]
 
     def __str__(self):
+        """Readable name, for example in the admin panel."""
         return f'{self.reviewer} -> {self.business_user}: {self.rating}'
