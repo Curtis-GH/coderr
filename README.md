@@ -78,7 +78,18 @@ python manage.py create_demo_data
 | GET | `/api/base-info/` | public |
 
 All other endpoints require the header `Authorization: Token <token>`.
-Registration does not enforce password strength rules.
+
+## Behaviour worth knowing
+
+- Registration does not enforce password strength rules.
+- Every user has exactly one profile, either `customer` or `business`. A
+  superuser created on the command line has none and can only use the admin
+  panel.
+- A second review for the same business user is answered with `403`.
+- Only the business user of an order can change its status.
+- Orders cannot be deleted through the API, only in the admin panel.
+- Unknown fields in status and review updates are answered with `400`.
+- Uploaded images are stored in `media/` and are served while `DEBUG` is on.
 
 The offer list is paginated (6 per page, `page`, `page_size`) and supports
 `creator_id`, `min_price`, `max_delivery_time`, `search` and `ordering`
