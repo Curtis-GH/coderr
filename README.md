@@ -68,6 +68,7 @@ python manage.py create_guest_users
 | POST | `/api/reviews/` | customers, one per business user |
 | PATCH | `/api/reviews/{id}/` | creator only |
 | DELETE | `/api/reviews/{id}/` | creator only |
+| GET | `/api/base-info/` | public |
 
 All other endpoints require the header `Authorization: Token <token>`.
 Registration does not enforce password strength rules.
