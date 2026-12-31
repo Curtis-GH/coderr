@@ -22,3 +22,10 @@ class CreateGuestUsersTests(TestCase):
         self.assertTrue(business.check_password('asdasd24'))
         self.assertEqual(customer.profile.type, 'customer')
         self.assertEqual(business.profile.type, 'business')
+
+    def test_guests_have_names_for_the_order_lists(self):
+        call_command('create_guest_users', stdout=StringIO())
+        self.assertEqual(
+            User.objects.get(username='kevin').get_full_name(),
+            'Kevin Business',
+        )
