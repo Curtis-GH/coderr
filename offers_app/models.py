@@ -48,7 +48,7 @@ class OfferDetail(models.Model):
     price = models.DecimalField(
         max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
     )
-    features = models.JSONField(default=list)
+    features = models.JSONField(default=list, blank=True)
     offer_type = models.CharField(max_length=10, choices=Type.choices)
 
     class Meta:
