@@ -43,6 +43,13 @@ The guest login of the frontend needs two accounts. Create them with:
 python manage.py create_guest_users
 ```
 
+For trying out the frontend, this command additionally creates example offers,
+an order and reviews:
+
+```bash
+python manage.py create_demo_data
+```
+
 ## Endpoints
 
 | Method | URL | Access |
