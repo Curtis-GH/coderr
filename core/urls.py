@@ -13,6 +13,7 @@ urlpatterns = [
     path('api/', include('offers_app.api.urls')),
     path('api/', include('orders_app.api.urls')),
     path('api/', include('reviews_app.api.urls')),
+    path('api/', include('info_app.api.urls')),
 ]
 
 # Serves uploaded files during development (only active if DEBUG is on).
