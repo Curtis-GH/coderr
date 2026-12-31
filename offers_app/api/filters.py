@@ -10,12 +10,14 @@ LOOKUPS = {
     'min_price': 'min_price__gte',
     'max_delivery_time': 'min_delivery_time__lte',
 }
+# Largest number the database can compare.
+MAX_ID = 2 ** 63 - 1
 
 
 class OfferQuerySerializer(serializers.Serializer):
     """Validates the query parameters; invalid values give a 400."""
 
-    creator_id = serializers.IntegerField(required=False)
+    creator_id = serializers.IntegerField(required=False, max_value=MAX_ID)
     min_price = serializers.FloatField(required=False)
     max_delivery_time = serializers.IntegerField(required=False)
     search = serializers.CharField(required=False)
